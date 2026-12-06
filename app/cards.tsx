@@ -4,6 +4,7 @@ import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { Card, listCards } from '../src/db/repo';
 import type { Status } from '../src/logic/session';
+import { ScreenHeader } from '../src/components/ScreenHeader';
 
 const FILTERS: { key: Status | 'all'; label: string }[] = [
   { key: 'all', label: '全部' },
@@ -25,7 +26,8 @@ export default function Cards() {
   );
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1, backgroundColor: '#fff' }}>
+      <ScreenHeader title="單字列表" showBack />
       <View style={styles.filters}>
         {FILTERS.map((f) => (
           <Pressable key={f.key} onPress={() => setFilter(f.key)} style={[styles.chip, filter === f.key && styles.chipOn]}>
@@ -46,6 +48,9 @@ export default function Cards() {
                 {item.kanji ? <Text style={styles.kana}>　{item.kana}</Text> : null}
               </Text>
               {item.meaning_zh ? <Text style={styles.zh}>{item.meaning_zh}</Text> : null}
+              {item.pos || item.lessons ? (
+                <Text style={styles.meta}>{[item.pos, item.lessons?.replace(/,/g, '・')].filter(Boolean).join('　')}</Text>
+              ) : null}
             </View>
             <Text style={styles.count}>×{item.review_count}</Text>
           </View>
@@ -66,6 +71,7 @@ const styles = StyleSheet.create({
   word: { fontSize: 18, color: '#222' },
   kana: { fontSize: 14, color: '#777' },
   zh: { fontSize: 13, color: '#888', marginTop: 2 },
+  meta: { fontSize: 11, color: '#aaa', marginTop: 2 },
   count: { color: '#aaa', fontSize: 13 },
   empty: { textAlign: 'center', marginTop: 40, color: '#999' },
 });

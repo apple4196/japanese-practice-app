@@ -16,6 +16,9 @@ export type DeckFile = {
     zh?: string;
     image?: string; // 完整 URL（例如 GitHub raw）
     deck?: string;
+    pos?: string; // 詞性
+    lessons?: string[]; // 課別，例如 ["L08", "L32"]
+    examples?: string[]; // 例句
   }[];
 };
 
@@ -65,12 +68,18 @@ async function upsertDeck(db: SQLiteDatabase, deck: DeckFile): Promise<number> {
 
   await db.withTransactionAsync(async () => {
     const upsertCard = await db.prepareAsync(
-      `INSERT INTO cards (id, kanji, kana, meaning_ja, meaning_zh, image, deck, updated_at)
-       VALUES ($id, $kanji, $kana, $ja, $zh, $image, $deck, $now)
+      `INSERT INTO cards (id, kanji, kana, meaning_ja, meaning_zh, image, deck, pos, lessons, updated_at)
+       VALUES ($id, $kanji, $kana, $ja, $zh, $image, $deck, $pos, $lessons, $now)
        ON CONFLICT(id) DO UPDATE SET
          kanji = excluded.kanji, kana = excluded.kana,
          meaning_ja = excluded.meaning_ja, meaning_zh = excluded.meaning_zh,
-         image = excluded.image, deck = excluded.deck, updated_at = excluded.updated_at`,
+         image = excluded.image, deck = excluded.deck,
+         pos = excluded.pos, lessons = excluded.lessons, updated_at = excluded.updated_at`,
+    );
+    // 例句以題庫為準：先清掉再重新寫入
+    const clearExamples = await db.prepareAsync('DELETE FROM examples WHERE card_id = $id');
+    const insertExample = await db.prepareAsync(
+      'INSERT INTO examples (card_id, text, sort) VALUES ($id, $text, $sort)',
     );
     // 已有學習進度就不動，只替新卡建立 unpracticed
     const initProgress = await db.prepareAsync('INSERT OR IGNORE INTO progress (card_id) VALUES ($id)');
@@ -84,13 +93,21 @@ async function upsertDeck(db: SQLiteDatabase, deck: DeckFile): Promise<number> {
           $zh: c.zh ?? null,
           $image: c.image ?? null,
           $deck: c.deck ?? null,
+          $pos: c.pos ?? null,
+          $lessons: c.lessons?.length ? c.lessons.join(',') : null,
           $now: now,
         });
         await initProgress.executeAsync({ $id: c.id });
+        await clearExamples.executeAsync({ $id: c.id });
+        for (const [i, text] of (c.examples ?? []).entries()) {
+          await insertExample.executeAsync({ $id: c.id, $text: text, $sort: i });
+        }
       }
     } finally {
       await upsertCard.finalizeAsync();
       await initProgress.finalizeAsync();
+      await clearExamples.finalizeAsync();
+      await insertExample.finalizeAsync();
     }
   });
 

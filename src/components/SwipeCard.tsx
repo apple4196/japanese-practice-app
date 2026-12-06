@@ -94,7 +94,10 @@ export function SwipeCard({ card, showZh, onFlip, onSwiped }: Props) {
           {card.image ? (
             <Image source={card.image} style={styles.image} contentFit="contain" cachePolicy="memory-disk" />
           ) : (
-            <Text style={styles.noImage}>（沒有圖片）</Text>
+            // 沒有圖片：顯示漢字；沒有漢字的字（例如外來語）顯示假名
+            <Text style={styles.frontWord} numberOfLines={2} adjustsFontSizeToFit>
+              {card.kanji || card.kana}
+            </Text>
           )}
           <Text style={styles.hint}>點一下翻面</Text>
         </Animated.View>
@@ -103,7 +106,20 @@ export function SwipeCard({ card, showZh, onFlip, onSwiped }: Props) {
         <Animated.View style={[styles.face, backStyle]}>
           {card.kanji ? <Text style={styles.kanji}>{card.kanji}</Text> : null}
           <Text style={card.kanji ? styles.kana : styles.kanji}>{card.kana}</Text>
+          {card.pos || card.lessons ? (
+            <Text style={styles.tag}>{[card.pos, card.lessons?.replace(/,/g, '・')].filter(Boolean).join('　')}</Text>
+          ) : null}
           {card.meaning_ja ? <Text style={styles.ja}>{card.meaning_ja}</Text> : null}
+          {card.examples?.length ? (
+            <View style={styles.examples}>
+              {card.examples.slice(0, 3).map((e) => (
+                <Text key={e} style={styles.example}>
+                  ・{e}
+                </Text>
+              ))}
+              {card.examples.length > 3 ? <Text style={styles.more}>…另有 {card.examples.length - 3} 個例句</Text> : null}
+            </View>
+          ) : null}
           {showZh && card.meaning_zh ? <Text style={styles.zh}>{card.meaning_zh}</Text> : null}
           <Text style={styles.hint}>← 不熟悉　　熟悉 →</Text>
         </Animated.View>
@@ -131,10 +147,14 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
   },
   image: { width: '100%', height: '80%' },
-  noImage: { fontSize: 18, color: '#999' },
+  frontWord: { fontSize: 56, fontWeight: '700', color: '#222', textAlign: 'center' },
   kanji: { fontSize: 52, fontWeight: '700', color: '#222' },
   kana: { fontSize: 24, color: '#555', marginTop: 6 },
-  ja: { fontSize: 18, color: '#333', marginTop: 24, textAlign: 'center', lineHeight: 28 },
+  tag: { fontSize: 12, color: '#888', marginTop: 8, backgroundColor: '#f1f2f5', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, overflow: 'hidden' },
+  ja: { fontSize: 18, color: '#333', marginTop: 20, textAlign: 'center', lineHeight: 28 },
+  examples: { marginTop: 14, alignSelf: 'stretch', paddingHorizontal: 8 },
+  example: { fontSize: 15, color: '#555', lineHeight: 24 },
+  more: { fontSize: 12, color: '#aaa', marginTop: 2 },
   zh: { fontSize: 18, color: '#2a6', marginTop: 16, textAlign: 'center', lineHeight: 28 },
   hint: { position: 'absolute', bottom: 16, fontSize: 13, color: '#aaa' },
   badge: {

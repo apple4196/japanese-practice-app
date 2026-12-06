@@ -54,7 +54,12 @@ npx expo start
    | ja | 日文解釋 |
    | zh | 中文解釋 |
    | image | `data/images/` 底下的檔名 |
-   | deck | 分類，例如 N5 |
+   | deck | 分類，例如 N5、GoGoGo |
+   | pos | 詞性，例如 `動Ⅰ`、`名`、`い形`（可空） |
+   | lessons | 課別，多個用分號分隔，例如 `L08;L32`（可空） |
+   | examples | 例句，多個用分號分隔，例如 `兄に会います;友達に会う`（可空） |
+
+   目前的 `data/vocab.csv` 是《日本語GoGoGo》1–4 冊的單字（1787 個），加上原本 N5 表裡 GoGoGo 沒有的 8 個字。GoGoGo 單字的 ID 格式是 `GG-假名-漢字`；原本 N5 就有的字沿用舊 ID（`N5-漢字`），學習進度不會掉。
 
 2. 圖片放到 `data/images/`。
 3. 執行 `npm run deck`。腳本會先檢查缺欄位、重複 ID、找不到的圖片，有錯就不會輸出。通過後產生 `public/deck.json` 和壓縮好的 `public/images/`。

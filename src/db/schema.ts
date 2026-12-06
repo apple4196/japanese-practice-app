@@ -27,6 +27,18 @@ const MIGRATIONS: string[] = [
     value TEXT
   );
   `,
+  // v2：詞性、課別、例句（日本語GoGoGo 單字表）
+  `
+  ALTER TABLE cards ADD COLUMN pos TEXT;      -- 詞性，例如 "動Ⅰ" 或 "名,感"
+  ALTER TABLE cards ADD COLUMN lessons TEXT;  -- 課別，例如 "L08,L32"
+  CREATE TABLE IF NOT EXISTS examples (
+    id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    card_id  TEXT NOT NULL REFERENCES cards(id) ON DELETE CASCADE,
+    text     TEXT NOT NULL,
+    sort     INTEGER NOT NULL DEFAULT 0
+  );
+  CREATE INDEX IF NOT EXISTS idx_examples_card ON examples(card_id);
+  `,
 ];
 
 export async function migrateDb(db: SQLiteDatabase) {

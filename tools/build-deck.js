@@ -9,7 +9,10 @@
  *     --image-base https://raw.githubusercontent.com/<you>/<repo>/main/public/images
  *
  * CSV 欄位（第一列為標題，順序不限）：
- *   id, kanji, kana, ja, zh, image, deck
+ *   id, kanji, kana, ja, zh, image, deck, pos, lessons, examples
+ *   - pos：詞性（例如 動Ⅰ、名、い形）
+ *   - lessons：課別，多個用分號分隔（例如 L08;L32）
+ *   - examples：例句，多個用分號分隔（例如 兄に会います;友達に会う）
  *   - kana 必填；id 留空會用 deck + 漢字(或假名) 自動產生（同一個字 ID 不變，進度才不會掉）
  *   - image 填 data/images 底下的檔名
  *
@@ -131,6 +134,10 @@ async function main() {
       if (c.ja) out.ja = c.ja;
       if (c.zh) out.zh = c.zh;
       if (c.deck) out.deck = c.deck;
+      if (c.pos) out.pos = c.pos;
+      const split = (v) => (v || '').split(';').map((x) => x.trim()).filter(Boolean);
+      if (split(c.lessons).length) out.lessons = split(c.lessons);
+      if (split(c.examples).length) out.examples = split(c.examples);
       if (c.imageOut) out.image = imageBase ? `${imageBase}/${encodeURIComponent(c.imageOut)}` : `images/${c.imageOut}`;
       return out;
     }),

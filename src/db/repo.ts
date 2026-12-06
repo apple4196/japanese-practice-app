@@ -9,9 +9,24 @@ export type Card = {
   meaning_zh: string | null;
   image: string | null;
   deck: string | null;
+  pos: string | null; // 詞性，例如 "動Ⅰ"
+  lessons: string | null; // 課別，例如 "L08,L32"
   status: Status;
   review_count: number;
+  examples?: string[];
 };
+
+/** 幫一批卡片補上例句 */
+async function attachExamples(db: SQLiteDatabase, cards: Card[]): Promise<Card[]> {
+  if (cards.length === 0) return cards;
+  const rows = await db.getAllAsync<{ card_id: string; text: string }>(
+    `SELECT card_id, text FROM examples WHERE card_id IN (${cards.map(() => '?').join(',')}) ORDER BY card_id, sort`,
+    cards.map((c) => c.id),
+  );
+  const map = new Map<string, string[]>();
+  rows.forEach((r) => map.set(r.card_id, [...(map.get(r.card_id) ?? []), r.text]));
+  return cards.map((c) => ({ ...c, examples: map.get(c.id) ?? [] }));
+}
 
 const CARD_SELECT = `
   SELECT c.*, p.status, p.review_count
@@ -34,7 +49,7 @@ export async function buildSession(db: SQLiteDatabase, total = 20): Promise<Card
       [s, total],
     );
   }
-  return pickSession(pools, total);
+  return attachExamples(db, pickSession(pools, total));
 }
 
 export async function setStatus(db: SQLiteDatabase, cardId: string, status: Status) {
@@ -47,9 +62,11 @@ export async function setStatus(db: SQLiteDatabase, cardId: string, status: Stat
 }
 
 export async function listCards(db: SQLiteDatabase, status?: Status): Promise<Card[]> {
+  // 依課別排序，沒有課別的（原本的 N5 單字）放最後
+  const order = 'ORDER BY c.lessons IS NULL, c.lessons, c.kana';
   return status
-    ? db.getAllAsync<Card>(`${CARD_SELECT} WHERE p.status = ? ORDER BY c.id`, [status])
-    : db.getAllAsync<Card>(`${CARD_SELECT} ORDER BY c.id`);
+    ? db.getAllAsync<Card>(`${CARD_SELECT} WHERE p.status = ? ${order}`, [status])
+    : db.getAllAsync<Card>(`${CARD_SELECT} ${order}`);
 }
 
 export async function getSetting(db: SQLiteDatabase, key: string): Promise<string | null> {

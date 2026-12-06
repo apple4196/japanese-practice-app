@@ -7,11 +7,8 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SQLiteProvider databaseName="jp-review.db" onInit={migrateDb}>
-        <Stack screenOptions={{ headerBackTitle: '返回' }}>
-          <Stack.Screen name="index" options={{ title: '日文單字複習' }} />
-          <Stack.Screen name="review" options={{ title: '複習' }} />
-          <Stack.Screen name="cards" options={{ title: '單字列表' }} />
-        </Stack>
+        {/* 不用系統 header（新版 iOS 會浮在內容上），各頁改用 ScreenHeader；左緣右滑返回仍可用 */}
+        <Stack screenOptions={{ headerShown: false }} />
       </SQLiteProvider>
     </GestureHandlerRootView>
   );

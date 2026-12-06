@@ -1,9 +1,17 @@
-import { useCallback, useEffect, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { Card, buildSession, getSetting, setSetting, setStatus } from '../src/db/repo';
 import { SwipeCard } from '../src/components/SwipeCard';
+import { ScreenHeader } from '../src/components/ScreenHeader';
+
+const Page = ({ children }: { children: ReactNode }) => (
+  <View style={{ flex: 1, backgroundColor: '#f4f5f8' }}>
+    <ScreenHeader title="複習" showBack />
+    {children}
+  </View>
+);
 
 export default function Review() {
   const db = useSQLiteContext();
@@ -40,18 +48,26 @@ export default function Review() {
     await setStatus(db, card.id, status);
   };
 
-  if (!cards) return <ActivityIndicator style={{ flex: 1 }} />;
+  if (!cards)
+    return (
+      <Page>
+        <ActivityIndicator style={{ flex: 1 }} />
+      </Page>
+    );
 
   if (cards.length === 0) {
     return (
+      <Page>
       <View style={styles.center}>
         <Text style={styles.msg}>還沒有任何單字，先回首頁匯入題庫吧。</Text>
       </View>
+      </Page>
     );
   }
 
   if (index >= cards.length) {
     return (
+      <Page>
       <View style={styles.center}>
         <Text style={styles.done}>本輪完成 🎉</Text>
         <Text style={styles.msg}>
@@ -64,11 +80,13 @@ export default function Review() {
           <Text style={styles.linkText}>回首頁</Text>
         </Pressable>
       </View>
+      </Page>
     );
   }
 
   const card = cards[index];
   return (
+    <Page>
     <View style={styles.container}>
       <Text style={styles.progress}>
         {index + 1} / {cards.length}
@@ -84,6 +102,7 @@ export default function Review() {
         ) : null}
       </View>
     </View>
+    </Page>
   );
 }
 
