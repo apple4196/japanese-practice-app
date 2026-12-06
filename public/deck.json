@@ -1,7 +1,7 @@
 {
   "type": "deck",
   "version": 1,
-  "generatedAt": "2026-12-06T05:23:16.970Z",
+  "generatedAt": "2026-12-06T05:26:55.407Z",
   "cards": [
     {
       "id": "GG-いいえ",
@@ -1137,7 +1137,7 @@
       "lessons": [
         "L04"
       ],
-      "image": "https://raw.githubusercontent.com/apple4196/japanese-practice-app/main/public/images/inu.jpg"
+      "image": "https://raw.githubusercontent.com/apple4196/japanese-practice-app/main/public/images/inu.png"
     },
     {
       "id": "GG-いらっしゃいませ",
@@ -1636,7 +1636,7 @@
       "lessons": [
         "L04"
       ],
-      "image": "https://raw.githubusercontent.com/apple4196/japanese-practice-app/main/public/images/ringo.jpg"
+      "image": "https://raw.githubusercontent.com/apple4196/japanese-practice-app/main/public/images/ringo.png"
     },
     {
       "id": "GG-アイスクリーム",
@@ -2209,7 +2209,7 @@
       "lessons": [
         "L05"
       ],
-      "image": "https://raw.githubusercontent.com/apple4196/japanese-practice-app/main/public/images/neko.jpg"
+      "image": "https://raw.githubusercontent.com/apple4196/japanese-practice-app/main/public/images/neko.png"
     },
     {
       "id": "GG-はこ-箱",
